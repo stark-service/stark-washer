@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stark洗濯機設置サービス｜東京23区外</title>
+  <style>
+    :root {
+      --navy: #12324a;
+      --blue: #2878ad;
+      --sky: #7cc4e4;
+      --aqua: #dff5f7;
+      --pale: #f4fbfc;
+      --text: #263746;
+      --muted: #647987;
+      --white: #fff;
+      --ig: linear-gradient(135deg, #833AB4 0%, #C13584 35%, #E1306C 60%, #F56040 85%, #FCAF45 100%);
+      --shadow: 0 16px 40px rgba(18, 50, 74, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--white);
+      font-family: "Noto Sans JP", "BIZ UDPゴシック", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font: inherit; }
+    svg.icon { width: 1em; height: 1em; vertical-align: -.15em; }
+    .wrap { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
+
+    /* ヘッダー */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,.93);
+      border-bottom: 1px solid #e8f0f3;
+      backdrop-filter: blur(12px);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--navy); font-size: 17px; font-weight: 800; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 50%; background: var(--aqua); display: grid; place-items: center; }
+    .nav-links { display: flex; gap: 6px; }
+    .nav-links button {
+      border: 0; background: none; color: var(--navy);
+      cursor: pointer; padding: 9px 12px; font-weight: 700;
+    }
+    .nav-links button:hover { color: var(--blue); }
+
+    /* ヒーロー */
+    .hero {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(160,226,236,.5), transparent 28%),
+        linear-gradient(135deg, #f3fbfc 0%, #fff 68%);
+    }
+    .hero-inner {
+      min-height: 600px; display: grid;
+      grid-template-columns: 1.02fr .98fr; align-items: center;
+      gap: 36px; padding: 64px 0;
+    }
+    .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--white); color: var(--blue);
+      font-size: 14px; font-weight: 800; letter-spacing: .08em;
+      box-shadow: 0 4px 14px rgba(18,50,74,.06);
+    }
+    h1 {
+      margin: 18px 0; color: var(--navy);
+      font-size: clamp(34px, 5vw, 56px); line-height: 1.3; letter-spacing: -.02em;
+    }
+    .typing-line { display: block; min-height: 1.3em; }
+    .caret {
+      display: inline-block; width: 3px; height: .9em; margin-left: 3px;
+      background: var(--blue); vertical-align: -.1em; animation: blink 1s steps(2) infinite;
+    }
+    .hero-copy { max-width: 520px; color: var(--muted); font-size: 17px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 12px 22px; border: 0; border-radius: 999px;
+      background: var(--blue); color: var(--white); font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(40,120,173,.2); transition: transform .2s, background .2s;
+      text-decoration: none;
+    }
+    .button:hover { transform: translateY(-2px); background: var(--navy); }
+    .button.secondary { color: var(--navy); background: var(--white); border: 1px solid #d7e8ee; box-shadow: none; }
+    .button.ig { background: var(--ig); box-shadow: 0 8px 20px rgba(225,48,108,.35); }
+    .button.ig:hover { background: var(--ig); }
+    .price-strip { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .price-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px;
+      border: 1px solid #d7e8ee; border-radius: 999px; background: rgba(255,255,255,.85);
+      color: var(--navy); font-size: 14px; font-weight: 700;
+    }
+
+    .hero-art { position: relative; }
+    .hero-photo {
+      width: 100%; display: block; border-radius: 28px;
+      box-shadow: var(--shadow); animation: float 5s ease-in-out infinite;
+    }
+    .badge-float {
+      position: absolute; right: -8px; top: 26px; z-index: 2;
+      width: 112px; height: 112px; border-radius: 50%;
+      background: var(--blue); color: var(--white);
+      display: grid; place-items: center; text-align: center;
+      font-size: 12px; font-weight: 800; line-height: 1.4;
+      box-shadow: 0 10px 24px rgba(40,120,173,.3);
+      animation: spin 16s linear infinite;
+    }
+    .badge-float span { display: block; font-size: 20px; }
+    .sparkle { position: absolute; color: var(--sky); animation: twinkle 2.4s ease-in-out infinite; }
+
+    /* 泡 */
+    .bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .bubble {
+      position: absolute; bottom: -30px; border-radius: 50%;
+      border: 2px solid rgba(124,196,228,.6); background: rgba(223,245,247,.5);
+      animation: rise linear infinite;
+    }
+
+    section { position: relative; padding: 80px 0; }
+    .section-soft { background: var(--pale); }
+    .section-heading {
+      margin: 0 0 10px; color: var(--navy); text-align: center;
+      font-size: clamp(27px, 4vw, 36px); line-height: 1.4;
+    }
+    .section-lead { margin: 0 auto 40px; max-width: 650px; color: var(--muted); text-align: center; }
+
+    /* 実績 */
+    .proof {
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      max-width: 760px; margin: 0 auto 44px; padding: 22px 26px;
+      border-radius: 24px; background: linear-gradient(135deg, #12324a, #2878ad); color: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .proof-medal {
+      flex: 0 0 auto; width: 74px; height: 74px; border-radius: 50%;
+      background: var(--aqua); display: grid; place-items: center;
+      animation: wobble 2.6s ease-in-out infinite; transform-origin: 50% 90%;
+    }
+    .proof-medal svg { width: 44px; height: 44px; }
+    .proof-text small { display: block; color: rgba(255,255,255,.8); font-size: 13px; }
+    .proof-text strong { display: block; font-size: 18px; line-height: 1.5; }
+
+    /* 料金 */
+    .price-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 920px; margin: 0 auto; }
+    .price-card {
+      position: relative; padding: 26px 24px 30px; border-radius: 24px;
+      background: var(--white); border: 1px solid #e1edf1; box-shadow: var(--shadow);
+      text-align: center; overflow: hidden;
+    }
+    .machine-img { width: 150px; height: 150px; object-fit: contain; display: block; margin: 0 auto 6px; animation: float 4s ease-in-out infinite; }
+    .price-card:nth-child(2) .machine-img { animation-delay: .6s; }
+    .price-name { color: var(--navy); font-weight: 800; font-size: 18px; margin: 0; }
+    .price-sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .price-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      padding: 10px 14px; border-radius: 14px; margin-top: 8px;
+      background: var(--pale); color: var(--navy); font-weight: 700; font-size: 14px;
+    }
+    .price-row .amount { font-size: 26px; font-weight: 900; color: var(--navy); }
+    .price-row.discount { background: var(--aqua); }
+    .price-row.discount .amount { color: var(--blue); }
+    .price-row small { font-size: 14px; }
+    .price-card .tag {
+      position: absolute; top: 14px; right: 14px; padding: 4px 10px;
+      border-radius: 999px; background: var(--blue); color: var(--white); font-size: 12px; font-weight: 800;
+    }
+    .price-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .price-note.notice { margin-top: 8px; color: var(--navy); font-weight: 700; }
+
+    /* その他作業 */
+    .extra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 980px; margin: 0 auto; }
+    .extra-card {
+      position: relative; padding: 24px 22px; border-radius: 22px; background: var(--white);
+      border: 1px solid #e1edf1; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    }
+    .extra-icon {
+      width: 60px; height: 60px; border-radius: 50%; background: var(--aqua);
+      display: grid; place-items: center;
+    }
+    .extra-icon svg { width: 36px; height: 36px; }
+    .extra-card h3 { margin: 0; color: var(--navy); font-size: 17px; }
+    .extra-price { margin: 0; color: var(--blue); font-size: 26px; font-weight: 900; }
+    .extra-price small { font-size: 14px; color: var(--navy); font-weight: 700; }
+    .extra-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .extra-note {
+      max-width: 980px; margin: 22px auto 0; padding: 14px 20px; border-radius: 16px;
+      background: var(--aqua); color: var(--navy); font-size: 14px; font-weight: 700; text-align: center;
+    }
+    .extra-caution {
+      max-width: 980px; margin: 12px auto 0; padding: 0 20px; color: var(--muted);
+      font-size: 13px; text-align: center;
+    }
+
+    /* 手順 */
+    .steps {
+      position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 18px; padding: 0; margin: 0; list-style: none;
+    }
+    .step {
+      padding: 26px 20px 24px; border: 1px solid #e1edf1; border-radius: 22px;
+      background: var(--white); text-align: center; transition: transform .25s, box-shadow .25s;
+    }
+    .step:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+    .step-illust {
+      width: 100%; height: 110px; margin-bottom: 8px; border-radius: 16px;
+      background: var(--aqua); display: grid; place-items: center;
+    }
+    .step-illust svg { width: 84px; height: 84px; }
+    .step-num {
+      display: inline-grid; width: 34px; height: 34px; place-items: center;
+      border-radius: 50%; background: var(--blue); color: var(--white); font-weight: 900; font-size: 15px;
+    }
+    .step h3 { margin: 10px 0 8px; color: var(--navy); font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .step p strong { display: block; margin-top: 8px; color: var(--navy); font-weight: 900; }
+    .step-note { margin-top: 36px; text-align: center; color: var(--muted); font-size: 14px; }
+    .step-note strong {
+      display: inline-block; padding: 10px 18px; border-radius: 14px;
+      background: var(--aqua); color: var(--navy); font-size: 16px; font-weight: 900;
+    }
+
+    /* 対応エリア */
+    .area-wrap {
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: center;
+      max-width: 960px; margin: 0 auto;
+    }
+    .area-box {
+      padding: 32px; border-radius: 26px; background: linear-gradient(145deg, var(--aqua), #fff);
+      box-shadow: var(--shadow);
+    }
+    .area-box strong { display: block; color: var(--navy); font-size: 26px; }
+    .area-box p { margin: 6px 0 0; color: var(--muted); }
+    .area-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .area-list span {
+      padding: 5px 12px; border-radius: 999px; background: var(--white);
+      color: var(--navy); font-size: 13px; font-weight: 700; border: 1px solid #d7e8ee;
+    }
+    .area-list span.other { background: var(--navy); color: var(--white); border-color: var(--navy); }
+    .map-card {
+      padding: 16px; border-radius: 26px; background: var(--white); box-shadow: var(--shadow);
+      border: 1px solid #e1edf1;
+    }
+    .map-card svg { width: 100%; height: auto; display: block; }
+    .pin-dot { animation: bounce 2s ease-in-out infinite; }
+    .pin-dot:nth-of-type(2n) { animation-delay: .3s; }
+    .pin-dot:nth-of-type(3n) { animation-delay: .6s; }
+
+    /* 特徴（中央揃え） */
+    .features {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
+      max-width: 860px; margin: 0 auto;
+    }
+    .feature {
+      flex: 0 1 400px; max-width: 100%;
+      padding: 28px 22px; border-radius: 22px; background: var(--white);
+      border: 1px solid #e1edf1; text-align: center;
+    }
+    .feature-icon {
+      width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+      background: var(--aqua); display: grid; place-items: center; color: var(--blue);
+    }
+    .feature-icon svg { width: 32px; height: 32px; }
+    .feature h3 { margin: 0 0 6px; color: var(--navy); font-size: 17px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* お問い合わせ */
+    .contact-wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; max-width: 1000px; margin: 0 auto; align-items: start; }
+    .contact-side {
+      padding: 30px; border-radius: 24px;
+      background: linear-gradient(160deg, #833AB4 0%, #C13584 50%, #E1306C 100%);
+      color: var(--white);
+    }
+    .contact-side h3 { margin: 0 0 10px; font-size: 22px; }
+    .contact-side p { margin: 0 0 18px; color: rgba(255,255,255,.9); font-size: 14px; }
+    .ig-button {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px 18px; border-radius: 16px; background: var(--white);
+      color: #C13584; font-weight: 800; text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,.12); transition: transform .2s;
+    }
+    .ig-button:hover { transform: translateY(-2px); }
+    .ig-button svg { width: 26px; height: 26px; flex: 0 0 26px; }
+    .ig-id { display: block; margin-top: 12px; color: rgba(255,255,255,.9); font-size: 13px; text-align: center; word-break: break-all; }
+    .contact-steps { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .contact-steps li { font-size: 14px; color: rgba(255,255,255,.95); padding-left: 0; }
+    .mascot-small { width: 120px; margin: 16px auto 0; display: block; animation: float 4s ease-in-out infinite; }
+
+    .form-card {
+      padding: 32px; border: 1px solid #e1edf1; border-radius: 24px;
+      background: var(--white); box-shadow: var(--shadow);
+    }
+    .form-card.ig-form { border-top: 6px solid #E1306C; }
+    .form-card h3 { margin: 0 0 4px; color: var(--navy); font-size: 19px; }
+    .form-card .lead { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .date-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label, .label { color: var(--navy); font-size: 14px; font-weight: 800; }
+    .req { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 4px; background: #c0392b; color: #fff; font-size: 11px; font-weight: 700; vertical-align: 1px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 13px; border: 1px solid #cbdde4;
+      border-radius: 11px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 3px solid rgba(40,120,173,.16); border-color: var(--blue); }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 400; color: var(--text); }
+    .checkbox-row input { width: auto; margin-top: 6px; }
+    .form-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; }
+    .form-status { min-height: 1.6em; color: var(--blue); font-weight: 700; font-size: 14px; width: 100%; }
+    .note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+
+    .mail-wrap { max-width: 1000px; margin: 28px auto 0; }
+
+    footer { padding: 30px 0; background: var(--navy); color: rgba(255,255,255,.85); text-align: center; font-size: 13px; }
+    footer .wave { display: block; width: 100%; height: 40px; margin-bottom: 12px; }
+
+    /* 動き */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .step.reveal:nth-child(2) { transition-delay: .1s; }
+    .step.reveal:nth-child(3) { transition-delay: .2s; }
+    .step.reveal:nth-child(4) { transition-delay: .3s; }
+    .feature.reveal:nth-child(2) { transition-delay: .12s; }
+    .feature.reveal:nth-child(3) { transition-delay: .24s; }
+    .extra-card.reveal:nth-child(2) { transition-delay: .1s; }
+    .extra-card.reveal:nth-child(3) { transition-delay: .2s; }
+
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes rise {
+      from { transform: translateY(0) scale(.8); opacity: 0; }
+      15% { opacity: 1; }
+      to { transform: translateY(-640px) scale(1.1); opacity: 0; }
+    }
+    @keyframes twinkle { 0%,100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .wobble { animation: wobble 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+    .drum { animation: drum 1.8s linear infinite; transform-origin: center; }
+    @keyframes drum { to { transform: rotate(360deg); } }
+
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 44px 0 56px; }
+      .badge-float { width: 92px; height: 92px; right: 6px; font-size: 11px; }
+      .badge-float span { font-size: 17px; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .extra-grid { grid-template-columns: 1fr 1fr; }
+      .area-wrap, .contact-wrap, .price-wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1100px); }
+      .nav-links button { font-size: 12px; padding: 8px 6px; }
+      .brand { font-size: 14px; }
+      .brand-mark { display: none; }
+      .steps { grid-template-columns: 1fr; }
+      .extra-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .date-row { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .form-card { padding: 22px 18px; }
+      .proof { flex-direction: column; text-align: center; }
+      section { padding: 58px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 共通アイコン -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-washer" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="38" rx="5" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <rect x="11" y="8" width="26" height="6" rx="2" fill="#7cc4e4"/>
+      <circle cx="24" cy="30" r="10" fill="#dff5f7" stroke="#2878ad" stroke-width="2.5"/>
+      <circle cx="24" cy="30" r="4" fill="#2878ad"/>
+      <circle cx="34" cy="12" r="1.8" fill="#12324a"/>
+    </symbol>
+    <symbol id="i-yen" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#dff5f7" stroke="#2878ad" stroke-width="2.5"/>
+      <path d="M17 14l7 10 7-10M24 24v14M18 26h12M18 31h12" fill="none" stroke="#12324a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-gift" viewBox="0 0 48 48">
+      <rect x="8" y="18" width="32" height="8" rx="2" fill="#2878ad"/>
+      <rect x="11" y="26" width="26" height="16" rx="2" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <path d="M24 18v24" stroke="#12324a" stroke-width="2.5"/>
+      <path d="M24 18c-4-8-12-7-9-2s9 2 9 2zM24 18c4-8 12-7 9-2s-9 2-9 2z" fill="#7cc4e4" stroke="#12324a" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 48 48">
+      <path d="M24 6l15 6v11c0 10-7 17-15 19-8-2-15-9-15-19V12z" fill="#dff5f7" stroke="#2878ad" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M17 24l5 5 9-10" fill="none" stroke="#2878ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-truck" viewBox="0 0 48 48">
+      <rect x="4" y="13" width="26" height="19" rx="3" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <path d="M30 20h7l5 6v6h-12z" fill="#7cc4e4" stroke="#12324a" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="13" cy="36" r="4" fill="#2878ad"/><circle cx="36" cy="36" r="4" fill="#2878ad"/>
+    </symbol>
+    <symbol id="i-medal" viewBox="0 0 48 48">
+      <path d="M16 4l8 14 8-14h6l-10 18H10L4 4z" fill="#7cc4e4"/>
+      <circle cx="24" cy="32" r="13" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <path d="M24 25l2.2 4.5 4.9.7-3.5 3.5.8 4.9L24 36.3l-4.4 2.3.8-4.9-3.5-3.5 4.9-.7z" fill="#2878ad"/>
+    </symbol>
+    <symbol id="i-tv" viewBox="0 0 48 48">
+      <rect x="4" y="10" width="40" height="26" rx="4" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <rect x="8" y="14" width="32" height="18" rx="2" fill="#7cc4e4"/>
+      <path d="M16 40h16" stroke="#12324a" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M18 4l6 6 6-6" fill="none" stroke="#2878ad" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-toilet" viewBox="0 0 48 48">
+      <path d="M12 6h24v12H12z" fill="#fff" stroke="#12324a" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M10 22h28c0 8-4 14-14 14S10 30 10 22z" fill="#dff5f7" stroke="#12324a" stroke-width="2.5"/>
+      <rect x="18" y="36" width="12" height="6" rx="2" fill="#2878ad"/>
+      <circle cx="24" cy="12" r="2" fill="#2878ad"/>
+    </symbol>
+    <symbol id="i-dish" viewBox="0 0 48 48">
+      <rect x="6" y="8" width="36" height="32" rx="5" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+      <rect x="10" y="12" width="28" height="6" rx="2" fill="#7cc4e4"/>
+      <circle cx="24" cy="30" r="8" fill="#dff5f7" stroke="#2878ad" stroke-width="2.5"/>
+      <circle cx="24" cy="30" r="3" fill="#2878ad"/>
+    </symbol>
+    <symbol id="i-insta" viewBox="0 0 48 48">
+      <rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="3.2"/>
+      <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="3.2"/>
+      <circle cx="35" cy="13" r="2.4" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" style="width:26px;height:26px"><use href="#i-washer"/></svg></span>
+        Stark洗濯機設置サービス
+      </div>
+      <nav class="nav-links" aria-label="ページ内ナビゲーション">
+        <button type="button" data-scroll="price">料金</button>
+        <button type="button" data-scroll="extra">その他作業</button>
+        <button type="button" data-scroll="flow">ご利用の流れ</button>
+        <button type="button" data-scroll="contact">お問い合わせ</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ヒーロー -->
+    <section class="hero">
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="reveal is-visible">
+          <span class="eyebrow">東京23区外の洗濯機設置</span>
+          <h1>
+            <span class="typing-line" id="typingText" data-text="新生活の洗濯機設置はお任せください。"></span>
+          </h1>
+          <p class="hero-copy">
+            縦型・ドラム式どちらの洗濯機も、丁寧に設置します。
+            新社会人・大学入学の方は割引料金でご利用いただけます。
+          </p>
+          <div class="hero-actions">
+            <a class="button ig" href="https://www.instagram.com/masa_0929_?avpt=cHQ2MWIxM2h4emJv&utm_source=qr" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" viewBox="0 0 48 48"><use href="#i-insta"/></svg> Instagramで問い合わせ
+            </a>
+            <button class="button secondary" type="button" data-scroll="flow">ご利用の流れ</button>
+          </div>
+        </div>
+
+        <div class="hero-art reveal is-visible">
+          <img class="hero-photo" src="image_ba7a6e13.png" alt="マスコットが洗濯機を設置しているイラスト">
+          <svg class="sparkle" style="top:8%;left:4%;width:28px;height:28px" viewBox="0 0 24 24"><path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" fill="currentColor"/></svg>
+          <svg class="sparkle" style="bottom:12%;right:6%;width:22px;height:22px;animation-delay:1s" viewBox="0 0 24 24"><path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" fill="currentColor"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 特徴 -->
+    <section>
+      <div class="wrap">
+        <h2 class="section-heading reveal">選ばれる理由</h2>
+        <p class="section-lead reveal">はじめての設置でも安心してお任せいただけるよう、丁寧に対応します。</p>
+        <div class="features">
+          <div class="feature reveal">
+            <div class="feature-icon wobble"><svg class="icon"><use href="#i-gift"/></svg></div>
+            <h3>新生活スタート割引</h3>
+            <p>新社会人・大学入学などの新しい暮らしに欠かせないサービスを、我々の特別価格で全力サポート！</p>
+          </div>
+          <div class="feature reveal">
+            <div class="feature-icon wobble"><svg class="icon"><use href="#i-truck"/></svg></div>
+            <h3>東京23区外の専門稼働　島離島除く</h3>
+            <p>多摩地域・都下エリアの「困った」に対応。23区外エリアに完全特化しているからこそできる、迅速な対応と納得の料金システム。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 料金 -->
+    <section id="price" class="section-soft">
+      <div class="wrap">
+        <h2 class="section-heading reveal">わかりやすい料金プラン</h2>
+        <p class="section-lead reveal">洗濯機のタイプに合わせた価格展開</p>
+        <div class="price-wrap">
+          <div class="price-card reveal">
+            <img class="machine-img" src="image_e146818e.png" alt="縦型洗濯機のイラスト">
+            <p class="price-name">縦型洗濯機</p>
+            <p class="price-sub">東京23区外</p>
+            <div class="price-row"><span>通常料金</span><span class="amount"><span class="count" data-target="4000">4,000</span><small>円</small></span></div>
+            <div class="price-row discount"><span>新社会人・大学入学割</span><span class="amount"><span class="count" data-target="3300">3,300</span><small>円</small></span></div>
+          </div>
+
+          <div class="price-card reveal">
+            <span class="tag">人気</span>
+            <img class="machine-img" src="image_102b5275.png" alt="ドラム式洗濯機のイラスト">
+            <p class="price-name">ドラム式洗濯機</p>
+            <p class="price-sub">東京23区外</p>
+            <div class="price-row"><span>通常料金</span><span class="amount"><span class="count" data-target="6500">6,500</span><small>円</small></span></div>
+            <div class="price-row discount"><span>新社会人・大学入学割</span><span class="amount"><span class="count" data-target="5500">5,500</span><small>円</small></span></div>
+          </div>
+        </div>
+        <p class="price-note reveal">※ 割引は新社会人・大学入学の方が対象です。</p>
+        <p class="price-note notice reveal">※ 割引ご利用の方は、本人確認証のご提示が必要になります。</p>
+      </div>
+    </section>
+
+    <!-- その他作業 -->
+    <section id="extra">
+      <div class="wrap">
+        <h2 class="section-heading reveal">その他作業料金プラン</h2>
+        <p class="section-lead reveal">洗濯機以外の取付・取外も対応可能です。</p>
+        <div class="extra-grid">
+          <div class="extra-card reveal">
+            <div class="extra-icon"><svg class="icon" viewBox="0 0 48 48"><use href="#i-tv"/></svg></div>
+            <h3>TV取付</h3>
+            <p class="extra-price">3,300<small>円〜</small></p>
+            <p>インチ数により料金変動あり</p>
+          </div>
+          <div class="extra-card reveal">
+            <div class="extra-icon"><svg class="icon" viewBox="0 0 48 48"><use href="#i-toilet"/></svg></div>
+            <h3>ウォシュレット取付</h3>
+            <p class="extra-price">5,500<small>円</small></p>
+            <p>配管調整が必要な場合あり</p>
+          </div>
+          <div class="extra-card reveal">
+            <div class="extra-icon"><svg class="icon" viewBox="0 0 48 48"><use href="#i-toilet"/></svg></div>
+            <h3>ウォシュレット取外</h3>
+            <p class="extra-price">3,850<small>円</small></p>
+            <p>取付前の便座をご用意ください。</p>
+          </div>
+          <div class="extra-card reveal">
+            <div class="extra-icon"><svg class="icon" viewBox="0 0 48 48"><use href="#i-dish"/></svg></div>
+            <h3>食洗機取付</h3>
+            <p class="extra-price">5,940<small>円</small></p>
+            <p>既存水栓に分岐水栓の取付施工</p>
+          </div>
+          <div class="extra-card reveal">
+            <div class="extra-icon"><svg class="icon" viewBox="0 0 48 48"><use href="#i-dish"/></svg></div>
+            <h3>食洗機取外</h3>
+            <p class="extra-price">3,300<small>円</small></p>
+            <p>分岐水栓のみの取外となります。</p>
+          </div>
+        </div>
+        <p class="extra-note reveal">※ 水栓交換は別途料金がかかります。</p>
+        <p class="extra-caution reveal">※食洗機の取り付け・取り外し作業において、部品の固着などにより通常の分解が困難な場合は、事前にお客様のご了承を得たうえで、やむを得ず強い力を用いて作業を行う場合がございます。</p>
+      </div>
+    </section>
+
+    <!-- 手順 -->
+    <section id="flow" class="section-soft">
+      <div class="wrap">
+        <h2 class="section-heading reveal">ご予約から設置完了まで</h2>
+        <p class="section-lead reveal">お問い合わせから、お支払いまで4つのステップです。</p>
+        <ol class="steps">
+          <li class="step reveal">
+            <div class="step-illust">
+              <svg viewBox="0 0 90 90">
+                <rect x="14" y="20" width="62" height="42" rx="8" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+                <path d="M14 28l31 20 31-20" fill="none" stroke="#2878ad" stroke-width="2.5"/>
+                <circle cx="72" cy="18" r="9" fill="#2878ad"/>
+                <text x="72" y="22" font-size="12" text-anchor="middle" fill="#fff" font-weight="800">!</text>
+              </svg>
+            </div>
+            <span class="step-num">1</span>
+            <h3>お問い合わせ</h3>
+            <p>Instagramから、お名前・電話番号・ご住所をお送りください。</p>
+          </li>
+          <li class="step reveal">
+            <div class="step-illust">
+              <svg viewBox="0 0 90 90">
+                <rect x="14" y="20" width="62" height="54" rx="8" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+                <rect x="14" y="20" width="62" height="14" rx="6" fill="#2878ad"/>
+                <rect x="24" y="42" width="12" height="10" rx="2" fill="#7cc4e4"/>
+                <rect x="42" y="42" width="12" height="10" rx="2" fill="#dff5f7" stroke="#2878ad"/>
+                <rect x="60" y="42" width="12" height="10" rx="2" fill="#dff5f7" stroke="#2878ad"/>
+                <rect x="24" y="58" width="12" height="10" rx="2" fill="#dff5f7" stroke="#2878ad"/>
+                <path d="M46 63l4 4 9-9" fill="none" stroke="#2878ad" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="step-num">2</span>
+            <h3>日程のご予約</h3>
+            <p>ご予約時にご希望日を3日間ご提示いただきます。</p>
+          </li>
+          <li class="step reveal">
+            <div class="step-illust">
+              <svg viewBox="0 0 90 90">
+                <rect x="22" y="14" width="46" height="60" rx="6" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+                <circle cx="45" cy="44" r="14" fill="#dff5f7" stroke="#2878ad" stroke-width="2.5"/>
+                <circle class="drum" cx="45" cy="44" r="7" fill="none" stroke="#2878ad" stroke-width="3" stroke-dasharray="6 6"/>
+                <circle cx="45" cy="22" r="2.5" fill="#12324a"/>
+                <path d="M10 70c6-6 6 6 12 0s6 6 12 0M60 80c6-6 6 6 12 0" stroke="#7cc4e4" stroke-width="2.5" fill="none"/>
+              </svg>
+            </div>
+            <span class="step-num">3</span>
+            <h3>作業</h3>
+            <p>前日にご訪問日をSMSでご連絡します。<br>その時間にお伺いして作業いたします。</p>
+          </li>
+          <li class="step reveal">
+            <div class="step-illust">
+              <svg viewBox="0 0 90 90">
+                <rect x="10" y="26" width="70" height="42" rx="7" fill="#fff" stroke="#12324a" stroke-width="2.5"/>
+                <rect x="10" y="38" width="70" height="8" fill="#2878ad"/>
+                <rect x="18" y="54" width="18" height="6" rx="2" fill="#7cc4e4"/>
+                <circle cx="64" cy="57" r="8" fill="#dff5f7" stroke="#2878ad" stroke-width="2"/>
+                <path d="M60 57l3 3 5-6" fill="none" stroke="#2878ad" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="step-num">4</span>
+            <h3>お支払い</h3>
+            <p>作業完了後にお支払いいただきます。<strong>※お支払いは現金のみです。</strong></p>
+          </li>
+        </ol>
+        <p class="step-note reveal"><strong>※設置場所によって別途料金が発生する可能性があります。</strong></p>
+      </div>
+    </section>
+
+    <!-- 対応エリア -->
+    <section>
+      <div class="wrap">
+        <h2 class="section-heading reveal">対応エリア</h2>
+        <p class="section-lead reveal">東京23区外の地域が対象です。</p>
+        <div class="area-wrap">
+          <div class="area-box reveal">
+            <strong>東京23区外</strong>
+            <p>対応地域の詳細は、お問い合わせの際にご確認ください。</p>
+            <div class="area-list">
+              <span>武蔵野市</span><span>三鷹市</span><span>調布市</span><span>狛江市</span><span>小金井市</span><span>府中市</span><span>稲城市</span><span>多摩市</span><span>小平市</span><span>国分寺市</span><span>国立市</span><span>立川市</span><span>日野市</span><span>昭島市</span><span>福生市</span><span>八王子市</span><span class="other">※その他要相談</span>
+            </div>
+          </div>
+
+          <div class="map-card reveal">
+            <svg viewBox="0 0 400 300" role="img" aria-label="東京23区と対応エリアの位置関係のイメージ図">
+              <rect x="0" y="0" width="400" height="300" rx="16" fill="#f4fbfc"/>
+              <!-- 対応エリア（多摩地域） -->
+              <path d="M14 40 L262 40 L262 120 L276 200 L290 270 L14 270 Z" fill="#dff5f7" stroke="#2878ad" stroke-width="2" stroke-linejoin="round"/>
+              <text x="22" y="58" font-size="11" font-weight="700" fill="#2878ad">多摩地域</text>
+              <!-- 東京23区 -->
+              <path d="M268 40 L392 40 L392 270 L290 270 L276 200 L262 120 Z" fill="#e6ebef" stroke="#647987" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>
+              <text x="330" y="150" font-size="15" font-weight="800" text-anchor="middle" fill="#647987">東京23区</text>
+              <text x="330" y="168" font-size="11" text-anchor="middle" fill="#647987">対象外</text>
+              <!-- 市のピン -->
+              <circle class="pin-dot" cx="62" cy="72" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="71" y="76" font-size="9.5" font-weight="700" fill="#12324a">福生市</text>
+              <circle class="pin-dot" cx="100" cy="92" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="109" y="96" font-size="9.5" font-weight="700" fill="#12324a">昭島市</text>
+              <circle class="pin-dot" cx="28" cy="118" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="37" y="122" font-size="9.5" font-weight="700" fill="#12324a">八王子市</text>
+              <circle class="pin-dot" cx="112" cy="130" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="121" y="134" font-size="9.5" font-weight="700" fill="#12324a">立川市</text>
+              <circle class="pin-dot" cx="152" cy="140" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="161" y="144" font-size="9.5" font-weight="700" fill="#12324a">国立市</text>
+              <circle class="pin-dot" cx="100" cy="160" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="109" y="164" font-size="9.5" font-weight="700" fill="#12324a">日野市</text>
+              <circle class="pin-dot" cx="72" cy="205" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="81" y="209" font-size="9.5" font-weight="700" fill="#12324a">多摩市</text>
+              <circle class="pin-dot" cx="140" cy="210" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="149" y="214" font-size="9.5" font-weight="700" fill="#12324a">稲城市</text>
+              <circle class="pin-dot" cx="150" cy="60" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="159" y="64" font-size="9.5" font-weight="700" fill="#12324a">小平市</text>
+              <circle class="pin-dot" cx="200" cy="100" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="209" y="104" font-size="9.5" font-weight="700" fill="#12324a">小金井市</text>
+              <circle class="pin-dot" cx="215" cy="58" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="224" y="62" font-size="9.5" font-weight="700" fill="#12324a">武蔵野市</text>
+              <circle class="pin-dot" cx="185" cy="118" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="194" y="122" font-size="9.5" font-weight="700" fill="#12324a">国分寺市</text>
+              <circle class="pin-dot" cx="222" cy="140" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="231" y="144" font-size="9.5" font-weight="700" fill="#12324a">三鷹市</text>
+              <circle class="pin-dot" cx="180" cy="168" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="189" y="172" font-size="9.5" font-weight="700" fill="#12324a">府中市</text>
+              <circle class="pin-dot" cx="212" cy="186" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="221" y="190" font-size="9.5" font-weight="700" fill="#12324a">調布市</text>
+              <circle class="pin-dot" cx="246" cy="215" r="5" fill="#2878ad" stroke="#fff" stroke-width="2"/>
+              <text x="238" y="219" font-size="9.5" font-weight="700" fill="#12324a" text-anchor="end">狛江市</text>
+              <!-- 凡例 -->
+              <circle cx="22" cy="286" r="4" fill="#2878ad"/>
+              <text x="32" y="289" font-size="9" fill="#12324a">対応エリア（位置はイメージです）</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- お問い合わせ -->
+    <section id="contact" class="section-soft">
+      <div class="wrap">
+        <h2 class="section-heading reveal">お問い合わせ</h2>
+        <p class="section-lead reveal">お問い合わせはInstagram・メールフォームから対応可能です。</p>
+        <div class="contact-wrap">
+          <aside class="contact-side reveal">
+            <h3>Instagramでご連絡ください</h3>
+            <p>下のボタンからプロフィールを開き、DMでご連絡ください。</p>
+            <a class="ig-button" href="https://www.instagram.com/masa_0929_?avpt=cHQ2MWIxM2h4emJv&utm_source=qr" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 48 48" style="color:#E1306C"><use href="#i-insta"/></svg> Instagramを開く
+            </a>
+            <span class="ig-id">@masa_0929_</span>
+            <ol class="contact-steps">
+              <li>① お名前・電話番号・ご住所をお送りください</li>
+              <li>② 洗濯機の種類（縦型・ドラム式）をお知らせください</li>
+              <li>③ ご希望の日にちをご連絡ください</li>
+            </ol>
+            <svg class="mascot-small" viewBox="0 0 120 120" aria-hidden="true">
+              <ellipse cx="60" cy="110" rx="38" ry="6" fill="rgba(255,255,255,.2)"/>
+              <rect x="30" y="50" width="60" height="50" rx="14" fill="#7cc4e4"/>
+              <circle cx="60" cy="38" r="26" fill="#a5d9ef"/>
+              <circle cx="50" cy="36" r="3.5" fill="#12324a"/><circle cx="70" cy="36" r="3.5" fill="#12324a"/>
+              <path d="M52 48q8 6 16 0" stroke="#12324a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <circle cx="36" cy="88" r="8" fill="#dff5f7"/><circle cx="84" cy="88" r="8" fill="#dff5f7"/>
+            </svg>
+          </aside>
+
+          <form class="form-card ig-form reveal" id="contactForm">
+            <h3>お問い合わせ内容の作成</h3>
+            <p class="lead">入力内容をまとめて、Instagramに貼り付けられる文章を作成します。</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">お名前<span class="req">必須</span></label>
+                <input id="name" name="name" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="tel">電話番号<span class="req">必須</span></label>
+                <input id="tel" name="tel" type="tel" autocomplete="tel" placeholder="090-0000-0000" required>
+              </div>
+              <div class="field full">
+                <label for="address">ご住所<span class="req">必須</span></label>
+                <input id="address" name="address" autocomplete="street-address" placeholder="東京都○○市○○ 1-2-3" required>
+              </div>
+              <div class="field">
+                <label for="type">洗濯機の種類</label>
+                <select id="type" name="type">
+                  <option value="縦型">縦型洗濯機（4,000円）</option>
+                  <option value="ドラム式">ドラム式洗濯機（6,500円）</option>
+                  <option value="その他">その他の作業のみ</option>
+                </select>
+              </div>
+              <div class="field full">
+                <span class="label">ご希望日（3つまで選択できます）</span>
+                <div class="date-row">
+                  <div class="field">
+                    <label for="date1">第1希望</label>
+                    <input id="date1" name="date1" type="date">
+                  </div>
+                  <div class="field">
+                    <label for="date2">第2希望</label>
+                    <input id="date2" name="date2" type="date">
+                  </div>
+                  <div class="field">
+                    <label for="date3">第3希望</label>
+                    <input id="date3" name="date3" type="date">
+                  </div>
+                </div>
+              </div>
+              <div class="field full">
+                <span class="label">割引</span>
+                <label class="checkbox-row">
+                  <input id="discount" name="discount" type="checkbox">
+                  <span>新社会人・大学入学割を希望します</span>
+                </label>
+              </div>
+              <div class="field full">
+                <label for="message">ご希望の作業・ご質問など</label>
+                <textarea id="message" name="message" placeholder="例：ウォシュレット取付、TV取付（32インチ）など"></textarea>
+              </div>
+            </div>
+            <div class="form-bottom">
+              <button class="button ig" type="submit">文章を作成してInstagramへ</button>
+              <div class="form-status" id="formStatus" aria-live="polite"></div>
+            </div>
+            <p class="note">※ 作成した文章はコピーされ、Instagramのページが開きます。DMに貼り付けて送信してください。</p>
+          </form>
+        </div>
+
+        <div class="mail-wrap">
+          <form class="form-card reveal" id="mailForm">
+            <h3>メールフォーム</h3>
+            <p class="lead">必要事項を入力すると、メールソフトが開き、内容が入力された状態でお問い合わせいただけます。</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="mName">お名前<span class="req">必須</span></label>
+                <input id="mName" name="mName" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="mTel">電話番号<span class="req">必須</span></label>
+                <input id="mTel" name="mTel" type="tel" autocomplete="tel" placeholder="090-0000-0000" required>
+              </div>
+              <div class="field full">
+                <label for="mAddress">ご住所<span class="req">必須</span></label>
+                <input id="mAddress" name="mAddress" autocomplete="street-address" placeholder="東京都○○市○○ 1-2-3" required>
+              </div>
+              <div class="field full">
+                <label for="mEmail">ご連絡先メールアドレス<span class="req">必須</span></label>
+                <input id="mEmail" name="mEmail" type="email" autocomplete="email" placeholder="example@example.com" required>
+              </div>
+              <div class="field full">
+                <label for="mMessage">お問い合わせ内容</label>
+                <textarea id="mMessage" name="mMessage" placeholder="洗濯機の種類、ご希望日、ご質問などをご記入ください。"></textarea>
+              </div>
+            </div>
+            <div class="form-bottom">
+              <button class="button" type="submit">メールで送信する</button>
+              <div class="form-status" id="mailStatus" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 20 Q180 0 360 20 T720 20 T1080 20 T1440 20 V40 H0Z" fill="#f4fbfc"/>
+    </svg>
+    <div class="wrap">© Stark洗濯機設置サービス</div>
+  </footer>
+
+  <script>
+    // 見出しのタイピング演出
+    const typingEl = document.getElementById("typingText");
+    const fullText = typingEl.dataset.text;
+    typingEl.textContent = "";
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    typingEl.after(caret);
+    let i = 0;
+    const typeTimer = setInterval(() => {
+      typingEl.textContent = fullText.slice(0, ++i);
+      if (i >= fullText.length) {
+        clearInterval(typeTimer);
+        setTimeout(() => caret.remove(), 1500);
+      }
+    }, 90);
+
+    // 泡
+    const bubbleBox = document.getElementById("bubbles");
+    for (let n = 0; n < 14; n++) {
+      const b = document.createElement("span");
+      const size = 10 + Math.random() * 26;
+      b.className = "bubble";
+      b.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 6}s;animation-delay:${Math.random() * 6}s`;
+      bubbleBox.appendChild(b);
+    }
+
+    // 見出しのキラキラ
+    document.querySelectorAll(".section-heading").forEach((h, idx) => {
+      if (idx % 2 === 0) {
+        const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("class", "sparkle");
+        s.style.cssText = `position:relative;display:block;margin:0 auto 6px;width:18px;height:18px;animation-delay:${idx * .3}s`;
+        s.innerHTML = '<path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" fill="currentColor"/>';
+        h.before(s);
+      }
+    });
+
+    // 料金の数字カウントアップ
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.target);
+        const start = performance.now();
+        const duration = 1100;
+        const tick = (now) => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString("ja-JP");
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll(".count").forEach((el) => countObserver.observe(el));
+
+    // スクロールで表示
+    const revealItems = document.querySelectorAll(".reveal:not(.is-visible)");
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach((item) => revealObserver.observe(item));
+    } else {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+    }
+
+    // ページ内移動
+    document.querySelectorAll("[data-scroll]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.getElementById(button.dataset.scroll)?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    // 入力内容からInstagram用の文章を作成
+    const INSTAGRAM_URL = "https://www.instagram.com/masa_0929_?avpt=cHQ2MWIxM2h4emJv&utm_source=qr";
+    const prices = {
+      "縦型": { normal: 4000, discount: 3300 },
+      "ドラム式": { normal: 6500, discount: 5500 }
+    };
+
+    document.getElementById("contactForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const tel = document.getElementById("tel").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const type = document.getElementById("type").value;
+      const dates = ["date1", "date2", "date3"].map((id) => document.getElementById(id).value);
+      const dateText = dates.map((d, idx) => `第${idx + 1}希望：${d || "未定"}`).join("／");
+      const discounted = document.getElementById("discount").checked;
+      const message = document.getElementById("message").value.trim();
+
+      let priceText = "その他作業のみ";
+      if (prices[type]) {
+        const p = discounted ? prices[type].discount : prices[type].normal;
+        priceText = `${type}洗濯機 ${p.toLocaleString("ja-JP")}円${discounted ? "（新社会人・大学入学割）" : ""}`;
+      }
+
+      const text = [
+        "【洗濯機設置のお問い合わせ】",
+        `お名前：${name}`,
+        `電話番号：${tel}`,
+        `ご住所：${address}`,
+        `料金目安：${priceText}`,
+        `ご希望日：${dateText}`,
+        `ご希望・ご質問：${message || "特になし"}`
+      ].join("\n");
+
+      const status = document.getElementById("formStatus");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "文章をコピーしました。Instagramを開きます。DMに貼り付けて送信してください。";
+      } catch (err) {
+        status.textContent = "コピーできなかったため、以下の文章を手動でコピーしてください。\n" + text;
+      }
+      window.open(INSTAGRAM_URL, "_blank", "noopener,noreferrer");
+    });
+
+    // メールフォーム：入力内容を入れたメールを作成
+    const MAIL_TO = "masa09291999@gmail.com";
+
+    document.getElementById("mailForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("mName").value.trim();
+      const tel = document.getElementById("mTel").value.trim();
+      const address = document.getElementById("mAddress").value.trim();
+      const email = document.getElementById("mEmail").value.trim();
+      const message = document.getElementById("mMessage").value.trim();
+
+      const subject = "【洗濯機設置のお問い合わせ】";
+      const body = [
+        `お名前：${name}`,
+        `電話番号：${tel}`,
+        `ご住所：${address}`,
+        `返信用メールアドレス：${email}`,
+        "",
+        "お問い合わせ内容：",
+        message || "特になし"
+      ].join("\n");
+
+      document.getElementById("mailStatus").textContent = "メールソフトを開きます。内容をご確認のうえ送信してください。";
+      window.location.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  </script>
+</body>
+</html>
